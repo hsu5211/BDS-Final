@@ -1,0 +1,589 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{article}
+
+%% -------- page geometry --------
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=2.4cm, right=2.4cm]{geometry}
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+
+%% -------- fonts (XeLaTeX) --------
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont[Numbers={OldStyle,Proportional}]{Times New Roman}
+\setsansfont{Helvetica Neue}
+\setmonofont[Scale=0.92]{Menlo}
+\setCJKmainfont{Songti TC}
+\setCJKsansfont{Heiti TC}
+
+%% -------- packages --------
+\usepackage{microtype}              % better justification, fewer overfull hboxes
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{positioning, shapes.geometric, arrows.meta, fit, backgrounds, calc}
+\usepackage{hyperref}
+
+%% -------- hyperref --------
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue!55!black,
+  citecolor=blue!55!black,
+  pdftitle={SalaryScope TW — BDA Final Project},
+  pdfauthor={B12902011},
+}
+
+%% -------- list and item spacing --------
+\setlist[itemize]{leftmargin=1.4em, topsep=2pt, itemsep=2pt}
+\setlist[enumerate]{leftmargin=1.5em, topsep=2pt, itemsep=2pt}
+
+%% -------- titlesec --------
+\titleformat{\section}
+  {\sffamily\Large\bfseries\color{black!85}}{\thesection}{0.6em}{}
+\titleformat{\subsection}
+  {\sffamily\normalsize\bfseries\color{black!75}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.5em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.3em}
+
+%% -------- headers / footers --------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyhead[L]{\small\sffamily BDA Final Project}
+\fancyhead[R]{\small\sffamily SalaryScope TW \,$\cdot$\, B12902011}
+\fancyfoot[C]{\small\thepage}
+
+%% -------- code style --------
+\definecolor{codebg}{HTML}{F6F7F9}
+\definecolor{codeframe}{HTML}{D8DDE6}
+\definecolor{codecomment}{HTML}{6A737D}
+\definecolor{codestring}{HTML}{032F62}
+\definecolor{codekw}{HTML}{D73A49}
+\lstdefinestyle{box}{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{codeframe},
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  xleftmargin=8pt,
+  xrightmargin=4pt,
+  aboveskip=8pt,
+  belowskip=8pt,
+  commentstyle=\color{codecomment},
+  stringstyle=\color{codestring},
+  keywordstyle=\color{codekw}\bfseries,
+}
+\lstset{style=box}
+
+%% -------- caption style --------
+\captionsetup{font=small, labelfont={sf,bf}, labelsep=period}
+
+%% -------- shortcuts --------
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\twd}[1]{NT\$\,#1}
+
+%% =====================================================================
+\begin{document}
+
+%% -------------------- TITLE PAGE --------------------
+\begin{titlepage}
+\centering
+\vspace*{2.0cm}
+
+{\sffamily\large\color{black!60} National Taiwan University}\\[2pt]
+{\sffamily\large\color{black!60} Big Data Systems\,$\cdot$\,Spring 2026\,$\cdot$\,Final Project}
+
+\vspace{2.6cm}
+
+{\Huge\sffamily\bfseries SalaryScope TW}\\[10pt]
+
+\vspace{2.6cm}
+
+\begin{tabular}{rl}
+\sffamily\bfseries Student & B12902011 \\[2pt]
+\sffamily\bfseries Date    & June 2026  \\[2pt]
+\sffamily\bfseries GitHub  & \href{https://github.com/hsu5211/BDS-Final}{\texttt{https://github.com/hsu5211/BDS-Final}} \\[2pt]
+\sffamily\bfseries Demo    & local-only (see \code{README.md}, \S Quick start) \\
+\end{tabular}
+
+\vfill
+
+\vspace{1.2cm}
+\end{titlepage}
+
+%% -------------------- ABSTRACT + TOC --------------------
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+SalaryScope TW is a data-monetization MVP that aggregates Taiwanese
+software-engineering salary disclosures from PTT \code{Soft\_Job}
+free-text posts and \code{104.com.tw} job listings, normalizes them
+to annual TWD, and serves the result as both a JSON API and a
+Streamlit dashboard. The product targets Taiwan-based software
+engineers with 0--8 years of experience who need market-rate signal
+during salary negotiation and job-hopping decisions --- a population
+we estimate at 50{,}000+ active job-seekers per year --- and competes
+against a closed freemium incumbent (比薪水), a Taiwan-thin global
+product (Levels.fyi), and the noisy status quo of unaggregated PTT
+threads.
+
+\vspace{0.6em}
+{\small
+\textbf{Headline numbers from the live pipeline:} 589 PTT posts $+$
+730 104 listings $\rightarrow$ 271 normalized salary records across
+7 role buckets. Backend (all YOE) p25/p50/p75 = \twd{686k} /
+\twd{850k} / \twd{1{,}120k} annual.}
+
+%% -------------------- 1. CUSTOMER --------------------
+\section{Target Customer}
+
+\subsection{Primary persona}
+\emph{Wei, 27, backend engineer with 3 years YOE in Taipei.} He has
+a tentative offer at \twd{75k}\,$\times$\,14 from a B-round fintech
+startup and is trying to decide whether to counter at \twd{85k} or
+keep his current job. He has read 12 PTT threads, three of which
+mention salary numbers --- but none with his exact role, YOE, and
+company stack --- and his only quantitative reference is the headline
+\twd{64k} median software-RD salary published by 104, which is too
+broad to use as a negotiation anchor.
+
+\subsection{Why this wedge}
+Wei is paying for the same information \emph{today}, in time and
+risk: an hour of forum reading, a small probability of under-asking
+by \twd{50k}--\twd{200k} per year. The job-to-be-done is
+\emph{``give me a defensible counter-offer number in five
+minutes,''} with the customer's existing solution being (a) free but
+slow and noisy (PTT), or (b) closed and stale (比薪水 freemium tier).
+
+\subsection{Why not adjacent segments}
+\begin{itemize}
+\item \textbf{Recruiters / employer side.} Larger TAM in absolute
+  dollars, but extremely competitive --- 104 already owns the
+  channel and bundles salary benchmarks with their ATS. Wrong wedge
+  for a student MVP.
+\item \textbf{Senior engineers (8+ YOE).} High willingness to pay,
+  but Taiwan data outside FAANG is thin, and the same product would
+  not satisfy L5+ users who already use Levels.fyi negotiation
+  services.
+\item \textbf{New graduates (0--1 YOE).} Low willingness to pay, but
+  high acquisition value as a feeder --- addressed via free tier in
+  \S\,\ref{sec:gtm}.
+\end{itemize}
+
+%% -------------------- 2. EVIDENCE --------------------
+\section{Evidence of Demand}
+\label{sec:evidence}
+
+\subsection{Data-acquisition methodology}
+
+We applied the Homework 2 methodology to two public corpora:
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}l >{\RaggedRight\arraybackslash}X r l@{}}
+\toprule
+\textbf{Source} & \textbf{Method} & \textbf{Volume} & \textbf{Output file} \\
+\midrule
+PTT \code{Soft\_Job} & HTML scrape, \code{over18=1} cookie, 1\,req/sec, paged backward & 589 posts & \code{data/raw/ptt\_softjob.jsonl} \\
+\code{104.com.tw}    & Public mobile search API, 10 keywords $\times$ 3 pages       & 730 listings & \code{data/raw/job104.jsonl} \\
+\bottomrule
+\end{tabularx}
+\caption{Two ingestion paths used during the demand-validation phase.}
+\end{table}
+
+Both sources are unauthenticated and unprotected by paywall or
+\code{robots.txt} restrictions on their public-facing endpoints. We
+deliberately set the request rate to 1\,req/sec to avoid burdening
+either platform.
+
+\subsection{Qualitative evidence --- pain-point quotes}
+
+After tagging each PTT post with regex patterns (\code{年薪},
+\code{談薪}, \code{跳槽}, \code{offer}, specific company names),
+four signals dominated:
+
+\begin{quote}\small
+``3 年前入門軟體 RD 大概有 40k\ldots 詢問一下目前從業者行情。算 20 個月＋3 節
+全年才 100 萬?真的震驚，真有這麼慘還是 HR 拐人的?''\\
+\hfill --- \code{M.1772416533}, \emph{[請益] 軟體業薪資}
+\end{quote}
+
+\begin{quote}\small
+``Offer: QA $\cdot$ 外商博弈 $\cdot$ 70K\,$\times$\,14. 優點: 錢多很多.
+缺點: 未知\ldots 加薪幅度（今年 +1\%）不滿意.''\\
+\hfill --- \code{M.1775830571}, \emph{[請益] QA Offer 請益}
+\end{quote}
+
+\begin{quote}\small
+``連續面試 36 間一間都沒上正常嗎？所以我還要會什麼？Python？怎麼開發 AI？''\\
+\hfill --- \code{M.1776765148}
+\end{quote}
+
+\begin{quote}\small
+``上個月 104 履歷開一天,完全沒公司主動邀約面試\ldots 不知道一般的公司找人,
+104 是不是有設年齡條件,超過 40+ 的直接略過.''\\
+\hfill --- \code{M.1780300990}
+\end{quote}
+
+These are not isolated incidents. Of 335 distinct posts in our
+six-month window:
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{12pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l r r@{}}
+\toprule
+\textbf{Topic regex hit} & \textbf{Posts} & \textbf{Share} \\
+\midrule
+Job-hopping / 跳槽 / 轉職   & 33 & 9.9\,\% \\
+Pay-fairness / 加薪 / 低估 & 13 & 3.9\,\% \\
+Direct rate-question        &  6 & 1.8\,\% \\
+Specific company name       & 72 & 21.5\,\% \\
+\bottomrule
+\end{tabular}
+\caption{Topic distribution across 335 board posts. Roughly one in eight is salary- or career-stage related.}
+\end{table}
+
+Salary discussion is an \textbf{evergreen, not seasonal}, board topic.
+
+\subsection{Quantitative evidence --- willingness to pay}
+
+We benchmark against three actual products. Prices are public-facing
+as of late 2025 / early 2026 at order-of-magnitude:
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}l l >{\RaggedRight\arraybackslash}X@{}}
+\toprule
+\textbf{Competitor} & \textbf{Pricing} & \textbf{What the user gets} \\
+\midrule
+比薪水 (\code{salary.tw})       & Freemium; historical premium \twd{99}--\twd{199}/mo & Crowdsourced TW salary database \\
+Levels.fyi negotiation          & $\sim$US\$\,300 flat $+$ 5\,\% of salary lift       & One-shot human-assisted negotiation \\
+104 薪資情報                     & Free, subsidised by job-board side                  & Industry-level chart, not role $\times$ YOE $\times$ company \\
+\bottomrule
+\end{tabularx}
+\caption{Competitive pricing landscape.}
+\end{table}
+
+For the persona in \S\,1, the rational willingness to pay is
+non-trivial: even saving 30 minutes of forum reading at
+\twd{1{,}000}/hr loaded value gives a personal break-even of
+\twd{500} per negotiation cycle, which a \twd{99}/mo subscription
+clears within two months without any negotiation-lift consideration.
+
+\subsection{Pipeline-validated evidence --- the data we collected}
+
+Running the ETL over the corpora produced \textbf{271 normalized
+salary records} (262 from 104, 9 high-confidence extractions from
+PTT) spanning 7 role buckets.
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{12pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+\textbf{Role} & \textbf{n} & \textbf{p25} & \textbf{p50} & \textbf{p75} \\
+\midrule
+backend (all YOE)            & 168 &   686k &   850k & 1{,}120k \\
+backend (5--8\,yr disclosed) &   3 & 1{,}150k & 1{,}750k & 1{,}800k \\
+frontend                      &  31 &   616k &   784k & 1{,}062k \\
+devops / SRE                  &  37 &   900k & 1{,}000k & 1{,}200k \\
+QA                            &   8 &   700k &   840k &   875k \\
+\bottomrule
+\end{tabular}
+\caption{Annual-TWD percentiles by role from the live SQLite snapshot.}
+\end{table}
+
+These are MVP-scale numbers from a 730-row 104 crawl --- the dataset
+would expand by $\sim$50$\times$ under a daily incremental crawl over
+a year of operation.
+
+\textbf{Cross-source sanity.} PTT-extracted annual figures fall
+inside the 104-derived p25/p75 bounds for the same role in 4 of the
+5 high-confidence PTT samples, supporting using PTT as a secondary
+\emph{trust-validation} signal rather than a primary salary source.
+
+%% -------------------- 3. SYSTEM DESIGN --------------------
+\clearpage
+\section{System Design}
+\label{sec:tech}
+
+\subsection{Architecture}
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  font=\sffamily\footnotesize,
+  node distance=12pt and 22pt,
+  source/.style={
+    draw=black!50, rounded corners=2pt, fill=black!4,
+    minimum width=3.4cm, minimum height=0.7cm, align=center,
+  },
+  compute/.style={
+    draw=black!70, rounded corners=3pt, fill=blue!6,
+    minimum width=5.4cm, minimum height=0.9cm, align=left,
+    inner sep=6pt,
+  },
+  store/.style={
+    draw=black!70, rounded corners=0pt, fill=orange!12,
+    minimum width=4.8cm, minimum height=0.9cm, align=center,
+  },
+  consumer/.style={
+    draw=black!70, rounded corners=3pt, fill=green!7,
+    minimum width=4.4cm, minimum height=1.1cm, align=left,
+    inner sep=6pt,
+  },
+  flow/.style={-{Latex[length=4pt,width=4pt]}, draw=black!70, line width=0.5pt},
+  flowdashed/.style={
+    -{Latex[length=4pt,width=4pt]}, draw=black!50,
+    line width=0.4pt, dashed,
+  },
+]
+
+% ---- sources (row 0) ----
+\node[source] (ptt)  {PTT \texttt{Soft\_Job}\\\scriptsize public HTML};
+\node[source, right=of ptt] (j104) {104 mobile search API\\\scriptsize public JSON};
+
+% ---- crawler ----
+\node[compute, below=18pt of $(ptt)!0.5!(j104)$] (crawler) {
+  \textbf{crawler/}\\
+  \scriptsize \texttt{ptt\_softjob.py} \,$\cdot$\, \texttt{job104.py}\\
+  \scriptsize retries \,$\cdot$\, 1\,req/sec \,$\cdot$\, UA rotation
+};
+
+% ---- raw store ----
+\node[store, below=12pt of crawler] (raw) {
+  \texttt{data/raw/*.jsonl} \scriptsize (line-delimited JSON)
+};
+
+% ---- processor ----
+\node[compute, below=12pt of raw] (etl) {
+  \textbf{processor/etl.py}\\
+  \scriptsize $\bullet$\ regex-based salary parsing\\
+  \scriptsize $\bullet$\ magnitude-based monthly/annual normalization\\
+  \scriptsize $\bullet$\ role / skill / YOE extraction\\
+  \scriptsize $\bullet$\ aggregation by role $\times$ YOE bucket
+};
+
+% ---- processed store ----
+\node[store, below=12pt of etl] (db) {
+  \texttt{data/processed/salary.db} \scriptsize (SQLite)
+};
+
+% ---- API ----
+\node[compute, below=12pt of db] (api) {
+  \textbf{api/main.py} \,\scriptsize (FastAPI · CORS)\\
+  \scriptsize \texttt{/salary/by-role} \,$\cdot$\, \texttt{/salary/by-company}\\
+  \scriptsize \texttt{/trends} \,$\cdot$\, \texttt{/skills/demand} \,$\cdot$\, \texttt{/meta/summary}
+};
+
+% ---- consumers ----
+\node[consumer, below left=18pt and -4pt of api] (dash) {
+  \textbf{dashboard/app.py}\\
+  \scriptsize Streamlit + Plotly\\
+  \scriptsize Overview · Role drill-down · Skill demand
+};
+\node[consumer, below right=18pt and -4pt of api] (third) {
+  \textbf{3rd-party consumers}\\
+  \scriptsize embeddable widgets,\\
+  \scriptsize future API customers
+};
+
+% ---- arrows ----
+\draw[flow] (ptt.south)  -- (crawler.north);
+\draw[flow] (j104.south) -- (crawler.north);
+\draw[flow] (crawler) -- (raw);
+\draw[flow] (raw)     -- (etl);
+\draw[flow] (etl)     -- (db);
+\draw[flow] (db)      -- (api);
+\draw[flow] (api.south) .. controls ($(api.south)+(0,-0.6)$) and ($(dash.north)+(0,0.4)$) .. (dash.north);
+\draw[flow] (api.south) .. controls ($(api.south)+(0,-0.6)$) and ($(third.north)+(0,0.4)$) .. (third.north);
+
+\end{tikzpicture}%
+}
+\caption{End-to-end data flow from PTT/104 ingestion through SQLite into the API and consumer layers.}
+\end{figure}
+
+\subsection{Stack rationale}
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.20}
+\begin{tabularx}{\linewidth}{@{}l >{\RaggedRight\arraybackslash}p{3.0cm} >{\RaggedRight\arraybackslash}X >{\RaggedRight\arraybackslash}X@{}}
+\toprule
+\textbf{Layer} & \textbf{MVP choice} & \textbf{Why for MVP} & \textbf{At 100$\times$ scale} \\
+\midrule
+Ingestion   & Python \code{requests} $+$ \code{bs4}, cron-scheduled & Two sources, low volume, simple HTML/JSON & \textbf{Kafka} producers per source; multi-worker; per-source dead-letter queue \\
+Raw storage & JSONL on disk & Trivially diffable, easy to re-run & \textbf{Distributed FS} (HDFS or S3 $+$ Parquet) partitioned by \code{source/date} \\
+Processing  & In-process Python ETL into SQLite & Sub-second on 1k rows; zero ops & \textbf{Spark} batch nightly $+$ \textbf{Flink/Kafka Streams} live for skill-trend updates \\
+Serving     & SQLite & Single-writer, read-mostly workload & \textbf{PostgreSQL} (OLTP) $+$ \textbf{ClickHouse} (analytical percentiles); Redis cache for hot lookups \\
+API         & FastAPI on uvicorn & Zero boilerplate, OpenAPI free & Same FastAPI, horizontally scaled behind a load balancer \\
+Delivery    & Streamlit (local)  & Single file, instant iteration & Next.js / SvelteKit frontend; embeddable widgets \\
+\bottomrule
+\end{tabularx}
+\caption{MVP technology choices and their scale-out replacements.}
+\end{table}
+
+This maps onto the course's four-quadrant taxonomy:
+\textbf{distributed file systems} (S3-on-Parquet at scale-out, JSONL
+at MVP); \textbf{batch processing} (today's ETL is a batch job;
+Spark replaces in-process Python without changing the contract);
+\textbf{stream processing} (skill-demand trends as a Flink job over
+the 104 ingest topic with event-time = \code{appearDate});
+\textbf{NoSQL vs SQL} (relational at MVP for predicate-friendly
+queries; ClickHouse once aggregations dominate); \textbf{message
+queues} (Kafka decouples crawlers from ETL once ingest cadence
+becomes sub-hourly).
+
+\subsection{Delivery surfaces}
+\begin{enumerate}
+\item \textbf{JSON API} (\code{api/main.py}, port 8000). Five
+  endpoints documented at \code{GET /}. CORS-open, no auth ---
+  appropriate for an MVP behind localhost.
+\item \textbf{Streamlit dashboard} (\code{dashboard/app.py}, port
+  8501). Three pages: Overview (cross-role box plot), Role
+  drill-down (histogram $+$ company breakdown $+$ sample postings),
+  Skill demand (mentions and median salary by skill keyword).
+\item \textbf{Future: embeddable widget.} Single \code{<iframe>} that
+  renders the percentile band for a given \code{role $\times$ yoe}
+  query --- designed for distribution via tech blogs and PTT
+  signatures.
+\end{enumerate}
+
+\subsection{Reproducibility}
+
+\begin{lstlisting}[language=bash]
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -m crawler.ptt_softjob --pages 60
+python -m crawler.job104       --pages 3
+python -m processor.etl
+uvicorn api.main:app --port 8000      # API on :8000
+streamlit run dashboard/app.py        # dashboard on :8501
+\end{lstlisting}
+
+%% -------------------- 4. GTM --------------------
+\clearpage
+\section{Go-to-Market Difficulties}
+\label{sec:gtm}
+
+\subsection{Trust \& adoption}
+The user has to believe (a) our numbers are real, (b) they are
+recent, and (c) we are not skewing the sample. We address this in
+three ways:
+
+\begin{enumerate}
+\item \textbf{Transparency by construction.} Each percentile card in
+  the dashboard links back to the source rows (\code{raw\_text},
+  \code{ref\_url}). Unlike 比薪水, the user can audit any aggregate.
+\item \textbf{Cross-source corroboration.} When PTT and 104 disagree
+  on the same \code{role $\times$ company $\times$ yoe} cell by more
+  than 30\,\%, we flag the cell --- turning the noise into a
+  \emph{trust feature}.
+\item \textbf{Show n.} Every percentile is reported with sample size;
+  the dashboard hides cells with $n < 5$.
+\end{enumerate}
+
+\subsection{Data-acquisition costs and risks}
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{4.3cm} >{\RaggedRight\arraybackslash}X >{\RaggedRight\arraybackslash}X@{}}
+\toprule
+\textbf{Risk} & \textbf{MVP exposure} & \textbf{Mitigation} \\
+\midrule
+Source blocks our crawler (Cloudflare, rate-limit) & Already encountered on 104's desktop endpoint; mobile API works for now & Retry-with-backoff in \code{job104.py:fetch\_page}; rotate UAs; eventually a paid 104 API plan \\
+Source ToS change                                  & 104 is a commercial competitor                                        & Stay below 1\,req/sec; do not republish full postings, only derived aggregates \\
+Salary disclosure quality decays                   & PTT culture may shift                                                  & Diversify into Dcard, Glassdoor TW; build user-reported-offer UGC channel \\
+\bottomrule
+\end{tabularx}
+\caption{Top operational risks and their MVP-stage mitigations.}
+\end{table}
+
+\subsection{Legal \& privacy}
+\begin{itemize}
+\item \textbf{PDPA.} No personal data is collected. Crawled posts
+  are authored under PTT pseudonyms; we store the pseudonym only as
+  metadata in \code{raw\_ptt} and never surface it in aggregates.
+\item \textbf{Terms of service.} PTT \code{Soft\_Job} and 104's
+  public listings are unauthenticated and indexable by major search
+  engines, supporting a fair-use position for aggregation. We do not
+  bypass any authentication and we honour \code{robots.txt}.
+\item \textbf{Copyright.} Aggregated statistics are uncopyrightable
+  facts. We never republish more than a short excerpt of any
+  individual posting.
+\end{itemize}
+
+\subsection{Cold-start}
+\begin{enumerate}
+\item \textbf{Bootstrap (now):} scraping only.
+\item \textbf{Hybrid (3--6 mo):} dashboard offers a ``submit your
+  offer anonymously'' button; submitter gets 1 month of premium access.
+\item \textbf{Network effect (12 mo+):} UGC dominates 104 data for
+  high-end compensation (TC, equity, bonus), where 104 is silent.
+\end{enumerate}
+
+\subsection{Competition \& moat}
+The defensible moat is \textbf{trust $+$ recency} rather than data
+exclusivity. 比薪水 has a six-year head start on UGC but suffers
+from stale data and opaque methodology. Our wedge is methodologically
+transparent (every aggregate links to source), multi-source (PTT $+$
+104 $+$ future UGC, with cross-source conflict surfaced as a
+feature), and sliced finer (role $\times$ YOE $\times$ company
+$\times$ skill stack).
+
+A larger competitor (104 itself, LinkedIn) could replicate this, but
+is unlikely to: 104's incentive is to sell to recruiters, not
+job-seekers; LinkedIn's Taiwan salary data is too thin.
+
+\subsection{Unit economics}
+\begin{itemize}
+\item \textbf{Variable cost, MVP:} $\sim$0 (laptop, free tiers).
+\item \textbf{Variable cost, 12\,mo:} managed Postgres $+$ scheduled
+  crawlers on Fly.io $\approx$ \twd{3{,}000}--\twd{5{,}000}/mo; CDN
+  $\approx$ \twd{500}.
+\item \textbf{Price:} \twd{99}/mo individual, \twd{999}/yr.
+\item \textbf{Break-even:} 50--100 paying users --- well within the
+  Taiwan SWE job-seeker TAM (50{,}000+ active per year).
+\end{itemize}
+
+%% -------------------- 5. CONCLUSION --------------------
+\section{Conclusion}
+
+SalaryScope TW is a deliberately small but complete data-monetization
+prototype: a two-source crawler, a magnitude-aware ETL, a percentile
+API, and a Streamlit dashboard, all reproducible from this
+repository. The technical surface area is intentionally small so the
+focus stays on the harder question the course asks: \emph{who would
+pay for this, and why?} Our answer --- Taiwan software engineers
+0--8 YOE during a negotiation cycle, at \twd{99} per month, on the
+strength of transparent methodology and finer slicing than 比薪水 ---
+is grounded in 589 PTT posts, 730 104 listings, and the live
+percentile data sitting in \code{data/processed/salary.db}.
+
+\end{document}
