@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Project artefacts (regenerable by crawler + ETL)
+data/raw/*.jsonl
+data/raw/*.json
+data/processed/*.db
+data/processed/*.sqlite
+
+# Keep the shipped demo subset
+!data/raw/sample/*.jsonl
+
+# LaTeX intermediates
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+
+# OS
+.DS_Store
